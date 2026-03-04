@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Management - Admin Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #135190 0%, #009fbd 100%);
+            color: white;
+            padding: 0px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { font-size: 24px; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            transition: opacity 0.3s;
+        }
+        .navbar a:hover { opacity: 0.8; }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        h3 {
+            color: #135190;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            border-left: 4px solid;
+        }
+        .stat-card.pending {
+            border-left-color: #FFC107;
+        }
+        .stat-card.verified {
+            border-left-color: #4CAF50;
+        }
+        .stat-card h4 {
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            margin-bottom: 40px;
+        }
+        th {
+            background: #135190;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover {
+            background: #f9f9f9;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-pending {
+            background: #FFC107;
+            color: #333;
+        }
+        .badge-verified {
+            background: #4CAF50;
+            color: white;
+        }
+        .badge-rejected {
+            background: #FF6B6B;
+            color: white;
+        }
+        .btn-verify {
+            background: #4CAF50;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        .btn-verify:hover {
+            background: #45a049;
+        }
+        .btn-reject {
+            background: #FF6B6B;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-reject:hover {
+            background: #e55555;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="MRANTI" style="height:80px;">
+        <div>
+            <span>Welcome, {{ current_user.full_name }}</span>
+            <div class="dropdown" style="display:inline-block;position:relative;">
+                <a href="{{ url_for('admin.tenants') }}" class="dropbtn" style="position:relative;z-index:2;">Tenants <svg width="12" height="8" viewBox="0 0 12 8" style="display:inline-block;margin-left:6px;vertical-align:middle;"><path d="M1 1L6 6L11 1" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <div class="dropdown-content" style="display:none;position:absolute;top:100%;left:0;background:#fff;min-width:180px;box-shadow:0 2px 8px rgba(0,0,0,0.15);border-radius:4px;overflow:hidden;z-index:10;">
+                    <a href="{{ url_for('admin.tenants') }}" style="color:#135190;padding:8px 16px;display:block;text-decoration:none;font-size:14px;">View Tenant List</a>
+                    <a href="{{ url_for('admin.add_tenant') }}" style="color:#135190;padding:8px 16px;display:block;text-decoration:none;font-size:14px;">Add Tenant</a>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin.complaints') }}">Complaints</a>
+            <a href="{{ url_for('admin.payments') }}">Payments</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Payment Management</h2>
+        
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card pending">
+                <h4>Pending Verification</h4>
+                <div class="stat-value">{{ total_pending }}</div>
+            </div>
+            <div class="stat-card verified">
+                <h4>Verified Payments</h4>
+                <div class="stat-value">{{ total_verified }}</div>
+            </div>
+        </div>
+        
+        <!-- Pending Payments -->
+        <h3>⏳ Pending Verification ({{ total_pending }} Payments)</h3>
+        {% if pending_payments %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Tenant ID</th>
+                    <th>Payment Date</th>
+                    <th>Amount (RM)</th>
+                    <th>Receipt</th>
+                    <th>Submitted On</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in pending_payments %}
+                <tr>
+                    <td><strong>{{ payment.tenant_id }}</strong></td>
+                    <td>{{ payment.payment_date }}</td>
+                    <td>{{ payment.amount }}</td>
+                    <td>
+                        {% if payment.receipt_file and payment.receipt_file != 'N/A' %}
+                            <a href="{{ url_for('tenant.download_receipt', filename=payment.receipt_file) }}" target="_blank" style="color: #135190; text-decoration: none;">📄 View PDF</a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ payment.created_at }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.verify_payment', payment_id=payment.id) }}" style="display: inline;">
+                            <input type="hidden" name="status" value="verified">
+                            <button type="submit" class="btn-verify">✓ Verify</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.verify_payment', payment_id=payment.id) }}" style="display: inline;">
+                            <input type="hidden" name="status" value="rejected">
+                            <button type="submit" class="btn-reject">✗ Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <p>No pending payments to verify</p>
+        </div>
+        {% endif %}
+        
+        <!-- Verified Payments -->
+        <h3>✓ Verified Payments ({{ total_verified }} Payments)</h3>
+        {% if verified_payments %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Tenant ID</th>
+                    <th>Payment Date</th>
+                    <th>Amount (RM)</th>
+                    <th>Receipt Ref</th>
+                    <th>Verified By</th>
+                    <th>Verified On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in verified_payments %}
+                <tr>
+                    <td><strong>{{ payment.tenant_id }}</strong></td>
+                    <td>{{ payment.payment_date }}</td>
+                    <td>{{ payment.amount }}</td>
+                    <td>{{ payment.receipt_file if payment.receipt_file else '-' }}</td>
+                    <td><span class="badge badge-verified">{{ payment.verified_by if payment.verified_by else '-' }}</span></td>
+                    <td>{{ payment.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <p>No verified payments yet</p>
+        </div>
+        {% endif %}
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var dropdown = document.querySelector('.navbar .dropdown');
+        if (dropdown) {
+            var btn = dropdown.querySelector('.dropbtn');
+            var content = dropdown.querySelector('.dropdown-content');
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+            });
+            document.addEventListener('click', function(e) {
+                if (!dropdown.contains(e.target)) {
+                    content.style.display = 'none';
+                }
+            });
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Payment - MRANTI Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #135190 0%, #009fbd 100%);
+            color: white;
+            padding: 0px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { font-size: 24px; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            transition: opacity 0.3s;
+        }
+        .navbar a:hover { opacity: 0.8; }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #135190;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        button {
+            background: linear-gradient(135deg, #135190 0%, #009fbd 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #999;
+        }
+        .btn-secondary:hover {
+            background: #777;
+        }
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .help-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="MRANTI" style="height:80px;">
+        <div>
+            <span>Welcome, {{ current_user.full_name }}</span>
+            <a href="{{ url_for('tenant.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('tenant.payments') }}">Payments</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Submit Payment</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="form-card">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="amount">Payment Amount (RM)</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0.01" required placeholder="e.g., 5000.00">
+                    <div class="help-text">Enter the total amount you are paying</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="payment_date">Payment Date</label>
+                    <input type="date" id="payment_date" name="payment_date" required>
+                    <div class="help-text">When did you make this payment?</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="receipt_file">📎 Upload Receipt (PDF)</label>
+                    <input type="file" id="receipt_file" name="receipt_file" accept=".pdf" required>
+                    <div class="help-text">Upload your payment receipt/invoice as PDF proof</div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <button type="submit">Submit Payment</button>
+                    <a href="{{ url_for('tenant.payments') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px; border-left: 4px solid #135190;">
+                    <strong>How it works:</strong>
+                    <ol style="margin-left: 20px; margin-top: 10px; color: #666; font-size: 14px;">
+                        <li>Fill in your payment amount and date</li>
+                        <li>Upload your receipt/invoice as PDF</li>
+                        <li>Submit the form</li>
+                        <li>Admin will verify your payment and receipt within 2-3 business days</li>
+                        <li>Your payment status will be updated automatically</li>
+                    </ol>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

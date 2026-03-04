@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Tenant - MRANTI Admin Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .navbar { background: linear-gradient(135deg, #135190 0%, #009fbd 100%); color: white; padding: 0px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 24px; }
+        .navbar a { color: white; text-decoration: none; margin-left: 30px; transition: opacity 0.3s; }
+        .navbar a:hover { opacity: 0.8; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        h2 { color: #333; margin-bottom: 20px; font-size: 26px; }
+        h3 { color: #135190; margin: 20px 0 10px 0; font-size: 18px; }
+        form { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 20px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2); }
+        .form-row { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; margin-bottom: 12px; }
+        label { color: #135190; font-weight: 600; }
+        input, select { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .btn { display: inline-block; padding: 10px 18px; background: #135190; color: white; text-decoration: none; border-radius: 5px; cursor: pointer; border: none; font-size: 14px; transition: background 0.3s; }
+        .btn:hover { background: #009fbd; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="MRANTI" style="height:80px;">
+        <div>
+            <span>Welcome, {{ current_user.full_name }}</span>
+            <div class="dropdown" style="display:inline-block;position:relative;">
+                <a href="{{ url_for('admin.tenants') }}" class="dropbtn" style="position:relative;z-index:2;">Tenants <svg width="12" height="8" viewBox="0 0 12 8" style="display:inline-block;margin-left:6px;vertical-align:middle;"><path d="M1 1L6 6L11 1" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <div class="dropdown-content" style="display:none;position:absolute;top:100%;left:0;background:#fff;min-width:180px;box-shadow:0 2px 8px rgba(0,0,0,0.15);border-radius:4px;overflow:hidden;z-index:10;">
+                    <a href="{{ url_for('admin.tenants') }}" style="color:#135190;padding:8px 16px;display:block;text-decoration:none;font-size:14px;">View Tenant List</a>
+                    <a href="{{ url_for('admin.add_tenant') }}" style="color:#135190;padding:8px 16px;display:block;text-decoration:none;font-size:14px;">Add Tenant</a>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin.complaints') }}">Complaints</a>
+            <a href="{{ url_for('admin.payments') }}">Payments</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </div>
+    <div class="container">
+        <h2>Add Tenant</h2>
+        <form method="post">
+            <h3>Client Information</h3>
+            <div class="form-row"><label>SSM Number</label><input type="text" name="ssm" required></div>
+            <div class="form-row"><label>Company Name</label><input type="text" name="company_name" required></div>
+            <div class="form-row"><label>Tenant Category</label><input type="text" name="category" value="company" readonly></div>
+            <div class="form-row"><label>Year Registered</label><input type="text" name="year_registered"></div>
+            <div class="form-row"><label>Primary Contact Name</label><input type="text" name="primary_contact_name"></div>
+            <div class="form-row"><label>Primary Contact Email</label><input type="email" name="primary_contact_email"></div>
+            <div class="form-row"><label>Primary Contact Phone Number</label><input type="text" name="primary_contact_phone"></div>
+            <div class="form-row"><label>Primary Contact Designation</label><input type="text" name="primary_contact_designation"></div>
+            <div class="form-row"><label>Sec Contact Name</label><input type="text" name="sec_contact_name"></div>
+            <div class="form-row"><label>Sec Contact Email</label><input type="email" name="sec_contact_email"></div>
+            <div class="form-row"><label>Sec Phone Number</label><input type="text" name="sec_contact_phone"></div>
+            <div class="form-row"><label>Sec Designation</label><input type="text" name="sec_contact_designation"></div>
+            <div class="form-row"><label>Ter Contact Name</label><input type="text" name="ter_contact_name"></div>
+            <div class="form-row"><label>Ter Contact Email</label><input type="email" name="ter_contact_email"></div>
+            <div class="form-row"><label>Ter Phone Number</label><input type="text" name="ter_contact_phone"></div>
+            <div class="form-row"><label>Ter Contact Designation</label><input type="text" name="ter_contact_designation"></div>
+            <div class="form-row"><label>Street Address</label><input type="text" name="street_address"></div>
+            <div class="form-row"><label>City</label><input type="text" name="city"></div>
+            <div class="form-row"><label>State</label><input type="text" name="state"></div>
+            <div class="form-row"><label>Postcode</label><input type="text" name="postcode"></div>
+            <div class="form-row">
+                <label>Cluster</label>
+                <select name="cluster">
+                    <option>Agriculture & Biotechnology</option>
+                    <option>Technology & Software</option>
+                    <option>Consulting & Professional Services</option>
+                    <option>Healthcare & Wellness</option>
+                    <option>Manufacturing & Engineering</option>
+                    <option>Energy & Utilities</option>
+                    <option>Retail & Hospitality</option>
+                    <option>Media & Entertainment</option>
+                    <option>Real Estate & Logistics</option>
+                    <option>Service Industry</option>
+                    <option>Education & Research</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>Business Category</label>
+                <select name="business_category">
+                    <option>Application, Software & Development</option>
+                    <option>Creative Multimedia Content</option>
+                    <option>E-Commerce</option>
+                    <option>Internet-Based Business</option>
+                    <option>IT & Management Consulting</option>
+                    <option>Mobile Content & Applications</option>
+                    <option>Server Technologies</option>
+                    <option>Software E-Solutions</option>
+                    <option>Solution Provider</option>
+                    <option>Telecommunications</option>
+                    <option>Technology</option>
+                </select>
+            </div>
+            <h3>Property Information</h3>
+            <div class="form-row">
+                <label>Property</label>
+                <select name="property_id" id="property_id" required onchange="fillPropertyDetails()">
+                    <option value="">Select Property</option>
+                    {% for prop in property_options %}
+                    <option value="{{ prop.property_id }}" data-unit_type="{{ prop.unit_type }}" data-phase="{{ prop.phase }}" data-building="{{ prop.building }}" data-floor="{{ prop.floor }}" data-unit="{{ prop.unit }}" data-total_sqft="{{ prop.total_sqft }}" data-rental_package="{{ prop.rental_package }}" data-rm_sqft="{{ prop.rm_sqft }}" data-monthly_rental="{{ prop.monthly_rental }}">{{ prop.property_id }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-row"><label>Unit Type</label><input type="text" name="unit_type" id="unit_type" readonly></div>
+            <div class="form-row"><label>Phase</label><input type="text" name="phase" id="phase" readonly></div>
+            <div class="form-row"><label>Building</label><input type="text" name="building" id="building" readonly></div>
+            <div class="form-row"><label>Floor</label><input type="text" name="floor" id="floor" readonly></div>
+            <div class="form-row"><label>Unit</label><input type="text" name="unit" id="unit" readonly></div>
+            <div class="form-row"><label>Total sq. ft.</label><input type="text" name="total_sqft" id="total_sqft" readonly></div>
+            <div class="form-row"><label>Rental Package</label><input type="text" name="rental_package" id="rental_package" readonly></div>
+            <div class="form-row"><label>RM sq. ft.</label><input type="text" name="rm_sqft" id="rm_sqft" readonly></div>
+            <div class="form-row"><label>Monthly Rental</label><input type="text" name="monthly_rental" id="monthly_rental" readonly></div>
+            <div class="form-row"><label>Start Date</label><input type="date" name="start_date" required></div>
+            <div class="form-row"><label>End Date</label><input type="date" name="end_date" required></div>
+            <button type="submit" class="btn">Add Tenant</button>
+        </form>
+    </div>
+    <script>
+    function fillPropertyDetails() {
+        var select = document.getElementById('property_id');
+        var selected = select.options[select.selectedIndex];
+        document.getElementById('unit_type').value = selected.getAttribute('data-unit_type') || '';
+        document.getElementById('phase').value = selected.getAttribute('data-phase') || '';
+        document.getElementById('building').value = selected.getAttribute('data-building') || '';
+        document.getElementById('floor').value = selected.getAttribute('data-floor') || '';
+        document.getElementById('unit').value = selected.getAttribute('data-unit') || '';
+        document.getElementById('total_sqft').value = selected.getAttribute('data-total_sqft') || '';
+        document.getElementById('rental_package').value = selected.getAttribute('data-rental_package') || '';
+        document.getElementById('rm_sqft').value = selected.getAttribute('data-rm_sqft') || '';
+        document.getElementById('monthly_rental').value = selected.getAttribute('data-monthly_rental') || '';
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        var dropdown = document.querySelector('.navbar .dropdown');
+        if (dropdown) {
+            var btn = dropdown.querySelector('.dropbtn');
+            var content = dropdown.querySelector('.dropdown-content');
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+            });
+            document.addEventListener('click', function(e) {
+                if (!dropdown.contains(e.target)) {
+                    content.style.display = 'none';
+                }
+            });
+        }
+    });
+    </script>
+</body>
+</html>

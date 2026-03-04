@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints - MRANTI Tenant Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #135190 0%, #009fbd 100%);
+            color: white;
+            padding: 0px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { font-size: 24px; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            transition: opacity 0.3s;
+        }
+        .navbar a:hover { opacity: 0.8; }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        .btn-new {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #135190;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .btn-new:hover {
+            background: #009fbd;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+        }
+        th {
+            background: #135190;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover {
+            background: #f9f9f9;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-open {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-in-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-resolved {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="MRANTI" style="height:80px;">
+        <div>
+            <span>Welcome, {{ current_user.full_name }}</span>
+            <a href="{{ url_for('tenant.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('tenant.profile') }}">Profile</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>My Complaints</h2>
+        
+        <a href="{{ url_for('tenant.new_complaint') }}" class="btn-new">+ New Complaint</a>
+        
+        {% if complaints %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td>#{{ complaint['id'] }}</td>
+                    <td>{{ complaint['title'] }}</td>
+                    <td>{{ complaint['category'] }}</td>
+                    <td>{{ complaint['priority']|upper }}</td>
+                    <td>
+                        <span class="badge badge-{{ complaint['status']|replace('_', '-') }}">
+                            {{ complaint['status']|replace('_', ' ')|upper }}
+                        </span>
+                    </td>
+                    <td>{{ complaint['created_at'][:10] }}</td>
+                    <td><a href="{{ url_for('tenant.complaint_detail', complaint_id=complaint['id']) }}" style="color: #135190; text-decoration: none;">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>You haven't submitted any complaints yet. <a href="{{ url_for('tenant.new_complaint') }}">Submit your first complaint</a></p>
+        {% endif %}
+    </div>
+</body>
+</html>

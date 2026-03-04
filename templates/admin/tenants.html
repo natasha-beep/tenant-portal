@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenants - MRANTI Admin Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #135190 0%, #009fbd 100%);
+            color: white;
+            padding: 0px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { font-size: 24px; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            transition: opacity 0.3s;
+        }
+        .navbar a:hover { opacity: 0.8; }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+        }
+        th {
+            background: #135190;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover {
+            background: #f9f9f9;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #135190;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #009fbd;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="MRANTI" style="height:80px;">
+        <div>
+            <span>Welcome, {{ current_user.full_name }}</span>
+            <div class="dropdown" style="display:inline-block;position:relative;">
+                <a href="{{ url_for('admin.tenants') }}" class="dropbtn" style="position:relative;z-index:2;">Tenants <svg width="12" height="8" viewBox="0 0 12 8" style="display:inline-block;margin-left:6px;vertical-align:middle;"><path d="M1 1L6 6L11 1" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                <div class="dropdown-content" style="display:none;position:absolute;top:100%;left:0;background:#fff;min-width:180px;box-shadow:0 2px 8px rgba(0,0,0,0.15);border-radius:4px;overflow:hidden;z-index:10;">
+                    <a href="{{ url_for('admin.tenants') }}" style="color:#135190;padding:8px 16px;display:block;text-decoration:none;font-size:14px;">View Tenant List</a>
+                    <a href="{{ url_for('admin.add_tenant') }}" style="color:#135190;padding:8px 16px;display:block;text-decoration:none;font-size:14px;">Add Tenant</a>
+                </div>
+            </div>
+            <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin.complaints') }}">Complaints</a>
+            <a href="{{ url_for('admin.payments') }}">Payments</a>
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </div>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var dropdown = document.querySelector('.navbar .dropdown');
+            var btn = dropdown.querySelector('.dropbtn');
+            var content = dropdown.querySelector('.dropdown-content');
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                content.style.display = (content.style.display === 'block') ? 'none' : 'block';
+            });
+            document.addEventListener('click', function(e) {
+                if (!dropdown.contains(e.target)) {
+                    content.style.display = 'none';
+                }
+            });
+        });
+        </script>
+    </div>
+    
+    <div class="container">
+        <h2>Tenants Management</h2>
+        
+        {% if tenants %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Email</th>
+                    <th>Properties</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tenant in tenants %}
+                <tr>
+                    <td>{{ tenant.name }}</td>
+                    <td>{{ tenant.email }}</td>
+                    <td>{{ tenant.properties }}</td>
+                    <td><a href="{{ url_for('admin.tenant_detail', tenant_id=loop.index) }}" class="btn">View Details</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No tenants found.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
